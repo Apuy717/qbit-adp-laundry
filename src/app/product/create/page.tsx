@@ -125,6 +125,7 @@ export default function CreateProduct() {
           iron_duration: 0,
           is_self_service: isSelfService,
           is_quantity_decimal: false,
+          machine_capacity: "",
           machine_ids: [] as MachineId[],
         },
       ],
@@ -145,6 +146,19 @@ export default function CreateProduct() {
             .optional(),
           price: Yup.number().min(0).required("Harus diisi"),
           type: Yup.string().max(100, "Maksimal 100 karakter!"),
+          machine_capacity: Yup.mixed().when("type", {
+            is: "services",
+            then: () =>
+              Yup.number()
+                .transform((value, originalValue) =>
+                  originalValue === "" || originalValue === null ? null : value
+                )
+                .nullable()
+                .typeError("Machine capacity must be a number")
+                .integer("Machine capacity must be a whole number")
+                .positive("Machine capacity must be greater than 0"),
+            otherwise: () => Yup.mixed().notRequired(),
+          }),
           outlet_stocks: Yup.array().of(
             Yup.object({
               outlet_id: Yup.string(),
@@ -167,6 +181,10 @@ export default function CreateProduct() {
           const normalizedVariant = {
             ...variant,
             outlet_id: variant.outlet_id === "all" ? null : variant.outlet_id,
+            machine_capacity:
+              variant.type === "services" && variant.machine_capacity !== ""
+                ? Number(variant.machine_capacity)
+                : null,
           };
 
           if (variant.type !== "goods") {
@@ -222,6 +240,7 @@ export default function CreateProduct() {
         machine_iron: false,
         iron_duration: 0,
         is_quantity_decimal: false,
+        machine_capacity: "",
         machine_ids: [] as { machine_id: string; duration: number }[],
       },
     ]);
@@ -578,6 +597,30 @@ export default function CreateProduct() {
                       : null
                   }
                 />
+                {formik.values.variants[index].type === "services" && (
+                  <div>
+                    <Input
+                      label={"Kapasitas Mesin per Batch (opsional)"}
+                      name={`variants[${index}].machine_capacity`}
+                      id={`machine_capacity_${index}`}
+                      type="number"
+                      value={formik.values.variants[index].machine_capacity}
+                      onChange={(v) =>
+                        formik.setFieldValue(`variants[${index}].machine_capacity`, v)
+                      }
+                      error={
+                        formik.touched.variants?.[index]?.machine_capacity &&
+                          typeof formik.errors.variants?.[index] === "object" &&
+                          formik.errors.variants[index]?.machine_capacity
+                          ? formik.errors.variants[index].machine_capacity
+                          : null
+                      }
+                    />
+                    <p className="mt-2 text-sm text-gray-500 italic">
+                      Kosongkan jika produk ini tidak menggunakan sistem batch.
+                    </p>
+                  </div>
+                )}
                 {formik.values.variants[index].type === "goods" && (
                   <div className="col-span-1 md:col-span-2 space-y-4 rounded-md border p-4 border-gray-200">
                     <div className="flex justify-between items-center mb-2">

@@ -735,12 +735,37 @@ export default function Orders() {
               <div id="printable">
                 {/* detail data */}
                 <div className="bg-white border dark:border-strokedark dark:bg-boxdark shadow rounded-lg">
-                  {detail.items.map((i, idx) => (
+                  {[...detail.items]
+                    .sort((a, b) => (a.queue ?? 0) - (b.queue ?? 0))
+                    .map((i, idx) => {
+                    const isBatchItem = i.batch_size != null && i.batch_size > 0;
+                    const batchSiblings = isBatchItem
+                      ? detail.items
+                          .filter(
+                            (sibling) =>
+                              sibling.product_sku_id === i.product_sku_id &&
+                              sibling.batch_size != null &&
+                              sibling.batch_size > 0,
+                          )
+                          .sort((a, b) => (a.queue ?? 0) - (b.queue ?? 0))
+                      : [];
+                    const batchIndex = isBatchItem
+                      ? batchSiblings.findIndex((sibling) => sibling.id === i.id) + 1
+                      : 0;
+
+                    return (
                     <div key={idx} className="border-b border-gray-200 dark:border-gray-700 p-4">
                       <div className="mb-4 flex justify-between items-center">
                         <div className="flex items-center gap-2">
                           <div>
-                            <p className="font-semibold">{i.product_name}</p>
+                            <div className="flex items-center gap-2">
+                              <p className="font-semibold">{i.product_name}</p>
+                              {isBatchItem && batchSiblings.length > 0 && (
+                                <span className="inline-flex items-center rounded bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">
+                                  Batch {batchIndex}/{batchSiblings.length}
+                                </span>
+                              )}
+                            </div>
                             <p className="text-sm text-gray-500">{i.product_sku_name}</p>
                           </div>
                         </div>
@@ -794,7 +819,8 @@ export default function Orders() {
                         </div>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             </div>

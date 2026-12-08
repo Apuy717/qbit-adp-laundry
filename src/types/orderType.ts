@@ -58,6 +58,8 @@ export type OrderType = {
     quantity: number,
     unit: string | null,
     sub_total: string;
+    queue?: number | null;
+    batch_size?: number | null;
     created_at: string;
     updated_at: string;
     stages: {

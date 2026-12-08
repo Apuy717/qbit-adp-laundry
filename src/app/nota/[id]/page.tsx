@@ -37,6 +37,7 @@ export type PublicReceiptItem = {
   quantity: string | number;
   unit?: string | null;
   sub_total: string | number;
+  batch_size?: number | null;
   product_sku?: {
     id: string;
     name: string;
@@ -446,13 +447,38 @@ export default function PublicReceiptPage() {
           </div>
 
           {/* Items Table */}
+          {(() => {
+            const displayItems = (data.items || []).reduce<PublicReceiptItem[]>((acc, item) => {
+              const isBatch = item.batch_size != null && item.batch_size > 0;
+              const skuKey = item.product_sku?.id || item.product_sku_name;
+              if (isBatch) {
+                const existing = acc.find(
+                  (x) =>
+                    x.batch_size != null &&
+                    x.batch_size > 0 &&
+                    (x.product_sku?.id || x.product_sku_name) === skuKey,
+                );
+                if (existing) {
+                  existing.quantity = Number(
+                    (Number(existing.quantity) + Number(item.quantity)).toFixed(2),
+                  );
+                  existing.sub_total =
+                    Number(existing.sub_total) + Number(item.sub_total);
+                  return acc;
+                }
+              }
+              acc.push({ ...item });
+              return acc;
+            }, []);
+
+            return (
           <div className="py-6">
             <h3 className="text-xs text-slate-400 uppercase tracking-wider font-bold mb-4">
-              Rincian Layanan ({data.items?.length || 0} Item)
+              Rincian Layanan ({displayItems.length} Item)
             </h3>
             <div className="space-y-4">
-              {data.items && data.items.length > 0 ? (
-                data.items.map((item, idx) => (
+              {displayItems.length > 0 ? (
+                displayItems.map((item, idx) => (
                   <div
                     key={item.id || idx}
                     className="flex items-start justify-between text-sm py-3 border-b border-slate-100 dark:border-strokedark last:border-none"
@@ -501,6 +527,8 @@ export default function PublicReceiptPage() {
               )}
             </div>
           </div>
+            );
+          })()}
 
           {/* Pricing Summary */}
           <div className="bg-slate-50 dark:bg-boxdark-2 rounded-2xl p-6 border border-slate-100 dark:border-strokedark/50 text-sm space-y-3 mt-2">
