@@ -2,6 +2,7 @@
 
 import Breadcrumb from "@/components/Breadcrumbs/Breadcrumb";
 import DatePickerOne from "@/components/FormElements/DatePicker/DatePickerOne";
+import { Input } from "@/components/Inputs/InputComponent";
 import Table from "@/components/Tables/Table";
 import { FilterByOutletContext } from "@/contexts/selectOutletContex";
 import { GetWithToken, iResponse, PostWithToken } from "@/libs/FetchData";
@@ -39,6 +40,11 @@ export default function LogMachine() {
     endOfMonth.toISOString().split(".")[0],
   );
   const [items, setItems] = useState<MachineLogType[]>([]);
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [totalData, setTotalData] = useState<number>(0);
+  const [search, setSearch] = useState<string>("");
+  const [fixValueSearch, setFixValueSearch] = useState<string>("");
+  const [loadingSearch, setLoadingSearch] = useState<boolean>(false);
   const { auth, role } = useSelector((s: RootState) => s.auth);
   const [refresh, setRefresh] = useState<boolean>(false);
   const { selectedOutlets, defaultSelectedOutlet, modal } = useContext(
@@ -52,7 +58,11 @@ export default function LogMachine() {
 
   useEffect(() => {
     async function GotLogMachine() {
-      let urlwithQuery = `/api/machine/got-logs`
+      const limit = 10;
+      let urlwithQuery = `/api/machine/got-logs?page=${currentPage}&limit=${limit}`;
+      if (fixValueSearch.trim().length >= 1) {
+        urlwithQuery += `&search=${encodeURIComponent(fixValueSearch.trim())}`;
+      }
 
       const res = await PostWithToken<iResponse<MachineLogType[]>>({
         router: router,
@@ -69,11 +79,17 @@ export default function LogMachine() {
       });
       if (res?.statusCode === 200) {
         setItems(res.data);
+        setTotalData(res.total || 0);
       }
+      setTimeout(() => {
+        setLoadingSearch(false);
+      }, 100);
     }
     if (!modal) GotLogMachine();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
+    currentPage,
+    fixValueSearch,
     refresh,
     auth.access_token,
     selectedOutlets,
@@ -82,6 +98,18 @@ export default function LogMachine() {
     startDate,
     endDate
   ]);
+
+  const handleSearch = () => {
+    setItems([]);
+    setLoadingSearch(true);
+    setCurrentPage(1);
+    if (search.trim().length === 0) {
+      setFixValueSearch("");
+      setRefresh((prev) => !prev);
+    } else {
+      setFixValueSearch(search.trim());
+    }
+  };
 
   async function DownloadXLXS() {
     setLodaingDownload(true);
@@ -146,13 +174,36 @@ export default function LogMachine() {
           <DatePickerOne
             label={"Start"}
             defaultDate={new Date(startDate)}
-            onChange={(val) => setStartDate(val)}
+            onChange={(val) => {
+              setCurrentPage(1);
+              setStartDate(val);
+            }}
           />
           <DatePickerOne
             label={"End"}
             defaultDate={new Date(endDate)}
-            onChange={(val) => setEndDate(val)}
+            onChange={(val) => {
+              setCurrentPage(1);
+              setEndDate(val);
+            }}
           />
+          <div className="w-full">
+            <Input
+              label={"Search Invoice / Customer / Machine"}
+              name={"search"}
+              id={"search"}
+              value={search}
+              onChange={(v) => setSearch(v)}
+              error={null}
+            />
+          </div>
+          <button
+            onClick={handleSearch}
+            className={`inline-flex w-full items-center justify-center rounded-md bg-black px-10 py-3 text-center 
+              font-medium text-white hover:bg-opacity-90 md:w-min lg:px-8 xl:px-10`}
+          >
+            {loadingSearch ? "Loading" : "Search"}
+          </button>
           <button
             className={`font-edium inline-flex w-full md:w-min items-center justify-center rounded-md bg-black px-10 
                       py-3 text-center text-white hover:bg-opacity-90 lg:px-8 xl:px-10`}
@@ -185,10 +236,9 @@ export default function LogMachine() {
           ...(isProvider ? ["action"] : []),
         ]
         }
-        currentPage={0}
-        totalItem={0}
-        onPaginate={() => { }}
-        showing={100}
+        currentPage={currentPage}
+        totalItem={totalData}
+        onPaginate={(page) => setCurrentPage(page)}
       >
         {items.map((i, k) => (
           <tr
@@ -196,7 +246,7 @@ export default function LogMachine() {
             dark:bg-gray-800 dark:hover:bg-gray-600"
             key={k}
           >
-            <td className="whitespace-nowrap px-6 py-4">{k + 1}</td>
+            <td className="whitespace-nowrap px-6 py-4">{(currentPage - 1) * 10 + (k + 1)}</td>
             <td className="whitespace-nowrap px-6 py-4 font-bold text-green-500">{i.order_item_stage == null && i.status == "ordered" ? "Request Extra" : i.status == "maintance" || i.status == "debugging" ? "Maintenance" : i.order_item_stage?.order_item?.order.invoice_id}</td>
             <td className="whitespace-nowrap px-6 py-4">
               {i.order_item_stage == null && i.status == "ordered" ? "Request Extra" : i.status == "maintance" || i.status == "debugging" ? "Maintenance" : i.order_item_stage?.order_item?.order.customer.fullname}
