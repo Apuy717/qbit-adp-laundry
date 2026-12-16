@@ -8,15 +8,16 @@ interface iTable {
 }
 
 const Table: React.FC<iTable> = (props) => {
-  const ITEMS_PER_PAGE_GROUP = props.showing ? props.showing : 10;
-  const totalPages = Math.ceil(props.totalItem / ITEMS_PER_PAGE_GROUP);
+  const ITEMS_PER_PAGE = props.showing ? props.showing : 10;
+  const MAX_VISIBLE_PAGES = 10;
+  const totalPages = Math.ceil(props.totalItem / ITEMS_PER_PAGE);
 
-  // Hitung rentang halaman yang akan ditampilkan
+  // Hitung rentang halaman yang akan ditampilkan (maksimal 10 tombol halaman)
   const currentGroup = Math.floor(
-    (props.currentPage - 1) / ITEMS_PER_PAGE_GROUP,
+    (props.currentPage - 1) / MAX_VISIBLE_PAGES,
   );
-  const startPage = currentGroup * ITEMS_PER_PAGE_GROUP + 1;
-  const endPage = Math.min(startPage + ITEMS_PER_PAGE_GROUP - 1, totalPages);
+  const startPage = currentGroup * MAX_VISIBLE_PAGES + 1;
+  const endPage = Math.min(startPage + MAX_VISIBLE_PAGES - 1, totalPages);
 
   return (
     <div className="overflow-x-auto border-t border-white bg-white shadow-md dark:border-gray-800 dark:bg-gray-800 sm:rounded-lg">
@@ -43,8 +44,8 @@ const Table: React.FC<iTable> = (props) => {
             <span className="mb-4 block w-full text-sm font-normal text-gray-500 dark:text-gray-400 md:mb-0 md:inline md:w-auto">
               Showing{" "}
               <span className="font-semibold text-gray-900 dark:text-white">
-                {Math.min((props.currentPage - 1) * ITEMS_PER_PAGE_GROUP + 1, props.totalItem)}-
-                {Math.min(props.currentPage * ITEMS_PER_PAGE_GROUP, props.totalItem)}
+                {Math.min((props.currentPage - 1) * ITEMS_PER_PAGE + 1, props.totalItem)}-
+                {Math.min(props.currentPage * ITEMS_PER_PAGE, props.totalItem)}
               </span>{" "}
               of{" "}
               <span className="font-semibold text-gray-900 dark:text-white">
@@ -63,7 +64,7 @@ const Table: React.FC<iTable> = (props) => {
                   Previous
                 </button>
               </li>
-              {[...Array(endPage - startPage + 1)].map((_, index) => {
+              {[...Array(Math.max(0, endPage - startPage + 1))].map((_, index) => {
                 const pageNumber = startPage + index;
                 return (
                   <li key={index}>
