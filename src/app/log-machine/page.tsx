@@ -54,7 +54,7 @@ export default function LogMachine() {
   const isProvider = role.name === ERoles.PROVIDER;
 
   const router = useRouter();
-  const paginationLimit = 50;
+  const paginationLimit = 30;
 
   useEffect(() => {
     async function GotLogMachine() {
