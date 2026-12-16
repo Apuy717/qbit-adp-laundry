@@ -15,13 +15,14 @@ export interface iInput {
   type?: string;
   onChange: (e: string) => void;
   className?: string;
+  labelClassname?: string;
   error: string | null;
   required?: boolean;
   info?: string;
   placeholder?: string;
   options?: iDropdown[] | any[];
   rows?: number;
-  onEnter?: () => void
+  onEnter?: () => void;
 }
 
 export interface iInputFile {
@@ -44,8 +45,9 @@ export const InputDropdown: FC<iInput> = (props) => {
       <label
         onClick={() => setIsFocus(true)}
         htmlFor={props.id}
-        className={`text-md absolute bg-white transition-all duration-500 dark:dark:bg-boxdark  ${isFocus || props.value.length >= 1 ? `-top-3` : `top-3`
-          }  left-4 text-gray-500`}
+        className={`text-md absolute bg-white transition-all duration-500 dark:dark:bg-boxdark  ${
+          isFocus || props.value.length >= 1 ? `-top-3` : `top-3`
+        }  left-4 text-gray-500`}
       >
         {props.label}
       </label>
@@ -64,8 +66,9 @@ export const InputDropdown: FC<iInput> = (props) => {
           ))}
       </select>
       <div
-        className={`text-md mr-2 flex flex-row items-center normal-case text-red-500 ${props.error === null ? `hidden` : `block`
-          }`}
+        className={`text-md mr-2 flex flex-row items-center normal-case text-red-500 ${
+          props.error === null ? `hidden` : `block`
+        }`}
       >
         <BiErrorCircle className="mr-1" />
         <p>{props.error}</p>
@@ -79,7 +82,13 @@ export const Input: FC<iInput> = (props) => {
   const [showPassword, setShowPassword] = useState<boolean>(false);
 
   const isPassword = props.type === "password";
-  const inputType = isPassword ? (showPassword ? "text" : "password") : (props.type ? props.type : "text");
+  const inputType = isPassword
+    ? showPassword
+      ? "text"
+      : "password"
+    : props.type
+      ? props.type
+      : "text";
 
   return (
     <div className={`${props.className} relative flex-1`}>
@@ -109,7 +118,7 @@ export const Input: FC<iInput> = (props) => {
           type="button"
           tabIndex={-1}
           onClick={() => setShowPassword((prev) => !prev)}
-          className="absolute right-3 top-3.5 text-gray-400 hover:text-gray-600 dark:text-gray-400 dark:hover:text-white focus:outline-none z-10"
+          className="absolute right-3 top-3.5 z-10 text-gray-400 hover:text-gray-600 focus:outline-none dark:text-gray-400 dark:hover:text-white"
           aria-label={showPassword ? "Hide password" : "Show password"}
         >
           {showPassword ? (
@@ -122,12 +131,13 @@ export const Input: FC<iInput> = (props) => {
 
       <label
         htmlFor={props.id}
-        className={`text-md absolute bg-white transition-all duration-500 dark:bg-gray-800  ${isFocus ||
+        className={`${props.labelClassname ?? "text-md"} absolute bg-white transition-all duration-500 dark:bg-gray-800 ${
+          isFocus ||
           typeof props.value === "number" ||
           (typeof props.value === "string" && props.value.length >= 1)
-          ? `-top-3`
-          : `top-3`
-          }  left-4 text-gray-500 dark:text-gray-300 pointer-events-none`}
+            ? `-top-3`
+            : `top-3`
+        } pointer-events-none left-4 text-gray-500 dark:text-gray-300`}
       >
         {props.label}
       </label>
@@ -138,8 +148,9 @@ export const Input: FC<iInput> = (props) => {
         <p>{props.info}</p>
       </div>
       <div
-        className={`text-md mr-2 flex flex-row items-center normal-case text-red-500 ${props.error === null ? `hidden` : `block`
-          }`}
+        className={`text-md mr-2 flex flex-row items-center normal-case text-red-500 ${
+          props.error === null ? `hidden` : `block`
+        }`}
       >
         <BiErrorCircle className="mr-1" />
         <p>{props.error}</p>
@@ -193,8 +204,9 @@ export const InputTextArea: FC<iInput> = (props) => {
       <label
         onClick={() => setIsFocus(true)}
         htmlFor={props.id}
-        className={`text-md absolute bg-white transition-all duration-500 dark:dark:bg-boxdark  ${isFocus || props.value.length >= 1 ? `-top-3` : `top-3`
-          }  left-4 text-gray-500`}
+        className={`text-md absolute bg-white transition-all duration-500 dark:dark:bg-boxdark  ${
+          isFocus || props.value.length >= 1 ? `-top-3` : `top-3`
+        }  left-4 text-gray-500`}
       >
         {props.label}
       </label>
@@ -210,8 +222,9 @@ export const InputTextArea: FC<iInput> = (props) => {
         onChange={(e) => props.onChange(e.target.value)}
       ></textarea>
       <div
-        className={`text-md mr-2 flex flex-row items-center normal-case text-red-500 ${props.error === null ? `hidden` : `block`
-          }`}
+        className={`text-md mr-2 flex flex-row items-center normal-case text-red-500 ${
+          props.error === null ? `hidden` : `block`
+        }`}
       >
         <BiErrorCircle className="mr-1" />
         <p>{props.error}</p>
@@ -226,8 +239,9 @@ export const InputTextArea2: FC<iInput> = (props) => {
       <label
         onClick={() => setIsFocus(true)}
         htmlFor={props.id}
-        className={`text-md absolute bg-white transition-all duration-500 dark:dark:bg-boxdark  ${isFocus || props.value.length >= 1 ? `-top-3` : `top-3`
-          }  left-4 text-gray-500`}
+        className={`text-md absolute bg-white transition-all duration-500 dark:dark:bg-boxdark  ${
+          isFocus || props.value.length >= 1 ? `-top-3` : `top-3`
+        }  left-4 text-gray-500`}
       >
         {props.label}
       </label>
@@ -239,12 +253,13 @@ export const InputTextArea2: FC<iInput> = (props) => {
         id={props.id}
         name={props.name}
         autoComplete="off"
-        className="min-h-50 focus:border-apps-primary w-full rounded-md border-2 p-2 text-gray-500 focus:outline-none dark:dark:bg-boxdark"
+        className="focus:border-apps-primary min-h-50 w-full rounded-md border-2 p-2 text-gray-500 focus:outline-none dark:dark:bg-boxdark"
         onChange={(e) => props.onChange(e.target.value)}
       ></textarea>
       <div
-        className={`text-md mr-2 flex flex-row items-center normal-case text-red-500 ${props.error === null ? `hidden` : `block`
-          }`}
+        className={`text-md mr-2 flex flex-row items-center normal-case text-red-500 ${
+          props.error === null ? `hidden` : `block`
+        }`}
       >
         <BiErrorCircle className="mr-1" />
         <p>{props.error}</p>
@@ -261,8 +276,9 @@ export const InputTextAreaWithKeydown: FC<
       <label
         onClick={() => setIsFocus(true)}
         htmlFor={props.id}
-        className={`text-md absolute bg-white transition-all duration-500 dark:dark:bg-boxdark  ${isFocus || props.value.length >= 1 ? `-top-3` : `top-3`
-          }  left-4 text-gray-500`}
+        className={`text-md absolute bg-white transition-all duration-500 dark:dark:bg-boxdark  ${
+          isFocus || props.value.length >= 1 ? `-top-3` : `top-3`
+        }  left-4 text-gray-500`}
       >
         {props.label}
       </label>
@@ -279,8 +295,9 @@ export const InputTextAreaWithKeydown: FC<
         onKeyDown={(e) => props.onKeydown(e)}
       ></textarea>
       <div
-        className={`text-md mr-2 flex flex-row items-center normal-case text-red-500 ${props.error === null ? `hidden` : `block`
-          }`}
+        className={`text-md mr-2 flex flex-row items-center normal-case text-red-500 ${
+          props.error === null ? `hidden` : `block`
+        }`}
       >
         <BiErrorCircle className="mr-1" />
         <p>{props.error}</p>
@@ -307,15 +324,17 @@ export const InputFile: FC<iInputFile> = (props) => {
         required={props.required}
       />
       <div
-        className={`mr-2 flex flex-row items-center text-sm normal-case text-red-500 ${props.error === null ? `hidden` : `block`
-          }`}
+        className={`mr-2 flex flex-row items-center text-sm normal-case text-red-500 ${
+          props.error === null ? `hidden` : `block`
+        }`}
       >
         <BiErrorCircle className="mr-1" />
         <p>{props.error}</p>
       </div>
       <div
-        className={`mr-2 flex flex-row items-center text-xs normal-case text-gray-500 ${props.info ? `block` : `hidden`
-          }`}
+        className={`mr-2 flex flex-row items-center text-xs normal-case text-gray-500 ${
+          props.info ? `block` : `hidden`
+        }`}
       >
         <BiInfoCircle className="mr-1" />
         <p>{props.info}</p>

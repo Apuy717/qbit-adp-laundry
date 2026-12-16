@@ -16,7 +16,6 @@ import { HiDownload } from "react-icons/hi";
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
 
-
 export default function LogMachine() {
   let startOfMonth = new Date(
     new Date().getFullYear(),
@@ -55,11 +54,11 @@ export default function LogMachine() {
   const isProvider = role.name === ERoles.PROVIDER;
 
   const router = useRouter();
+  const paginationLimit = 50;
 
   useEffect(() => {
     async function GotLogMachine() {
-      const limit = 10;
-      let urlwithQuery = `/api/machine/got-logs?page=${currentPage}&limit=${limit}`;
+      let urlwithQuery = `/api/machine/got-logs?page=${currentPage}&limit=${paginationLimit}`;
       if (fixValueSearch.trim().length >= 1) {
         urlwithQuery += `&search=${encodeURIComponent(fixValueSearch.trim())}`;
       }
@@ -96,7 +95,7 @@ export default function LogMachine() {
     defaultSelectedOutlet,
     modal,
     startDate,
-    endDate
+    endDate,
   ]);
 
   const handleSearch = () => {
@@ -165,7 +164,6 @@ export default function LogMachine() {
     setLoadingFinishId(null);
   }
 
-
   return (
     <div className="min-h-screen">
       <Breadcrumb pageName={"Log Machine"} />
@@ -189,7 +187,7 @@ export default function LogMachine() {
           />
           <div className="w-full">
             <Input
-              label={"Search Invoice / Customer / Machine"}
+              label={"Search Log"}
               name={"search"}
               id={"search"}
               value={search}
@@ -199,14 +197,14 @@ export default function LogMachine() {
           </div>
           <button
             onClick={handleSearch}
-            className={`inline-flex w-full items-center justify-center rounded-md bg-black px-10 py-3 text-center 
+            className={`inline-flex w-full items-center justify-center rounded-md bg-black px-10 py-3 text-center
               font-medium text-white hover:bg-opacity-90 md:w-min lg:px-8 xl:px-10`}
           >
             {loadingSearch ? "Loading" : "Search"}
           </button>
           <button
-            className={`font-edium inline-flex w-full md:w-min items-center justify-center rounded-md bg-black px-10 
-                      py-3 text-center text-white hover:bg-opacity-90 lg:px-8 xl:px-10`}
+            className={`font-edium inline-flex w-full items-center justify-center rounded-md bg-black px-10 py-3
+                      text-center text-white hover:bg-opacity-90 md:w-min lg:px-8 xl:px-10`}
             onClick={DownloadXLXS}
           >
             {loadingDownload && (
@@ -234,48 +232,93 @@ export default function LogMachine() {
           "target",
           "real",
           ...(isProvider ? ["action"] : []),
-        ]
-        }
+        ]}
         currentPage={currentPage}
         totalItem={totalData}
         onPaginate={(page) => setCurrentPage(page)}
+        showing={paginationLimit}
       >
         {items.map((i, k) => (
           <tr
-            className="border-b bg-white hover:bg-gray-50 dark:border-gray-700 
+            className="border-b bg-white hover:bg-gray-50 dark:border-gray-700
             dark:bg-gray-800 dark:hover:bg-gray-600"
             key={k}
           >
-            <td className="whitespace-nowrap px-6 py-4">{(currentPage - 1) * 10 + (k + 1)}</td>
-            <td className="whitespace-nowrap px-6 py-4 font-bold text-green-500">{i.order_item_stage == null && i.status == "ordered" ? "Request Extra" : i.status == "maintance" || i.status == "debugging" ? "Maintenance" : i.order_item_stage?.order_item?.order.invoice_id}</td>
             <td className="whitespace-nowrap px-6 py-4">
-              {i.order_item_stage == null && i.status == "ordered" ? "Request Extra" : i.status == "maintance" || i.status == "debugging" ? "Maintenance" : i.order_item_stage?.order_item?.order.customer.fullname}
+              {(currentPage - 1) * 10 + (k + 1)}
             </td>
-            <td className="whitespace-nowrap px-6 py-4">{i.order_item_stage == null && i.status == "ordered" ? "Request Extra" : i.status == "maintance" || i.status == "debugging" ? "Maintenance" : i.order_item_stage?.order_item?.product_sku_name}</td>
-            <td className="whitespace-nowrap px-6 py-4">{i.machine.outlet?.name}</td>
+            <td className="whitespace-nowrap px-6 py-4 font-bold text-green-500">
+              {i.order_item_stage == null && i.status == "ordered"
+                ? "Request Extra"
+                : i.status == "maintance" || i.status == "debugging"
+                  ? "Maintenance"
+                  : i.order_item_stage?.order_item?.order.invoice_id}
+            </td>
+            <td className="whitespace-nowrap px-6 py-4">
+              {i.order_item_stage == null && i.status == "ordered"
+                ? "Request Extra"
+                : i.status == "maintance" || i.status == "debugging"
+                  ? "Maintenance"
+                  : i.order_item_stage?.order_item?.order.customer.fullname}
+            </td>
+            <td className="whitespace-nowrap px-6 py-4">
+              {i.order_item_stage == null && i.status == "ordered"
+                ? "Request Extra"
+                : i.status == "maintance" || i.status == "debugging"
+                  ? "Maintenance"
+                  : i.order_item_stage?.order_item?.product_sku_name}
+            </td>
+            <td className="whitespace-nowrap px-6 py-4">
+              {i.machine.outlet?.name}
+            </td>
             <td className="whitespace-nowrap px-6 py-4">{i.machine.name}</td>
-            <td className="whitespace-nowrap px-6 py-4 uppercase">{i.status == "maintance" ? "MAINTENANCE" : i.status}</td>
-            <td className="whitespace-nowrap px-6 py-4 uppercase">{i.accessed_by}</td>
-            <td className="whitespace-nowrap px-6 py-4 uppercase">{i.order_item_stage?.status}</td>
-            <td className="whitespace-nowrap px-6 py-4 uppercase"> {i.order_item_stage?.status === "finished" ? i.turn_off_by_system ? "Otomatis" : "Manual" : "-"}</td>
-            <td className="whitespace-nowrap px-6 py-4">{new Date(i.created_at).toLocaleDateString("id", {
-              day: "2-digit",
-              month: "short",
-              year: "numeric",
-              hour: "2-digit",
-              minute: "2-digit",
-              second: "2-digit",
-            })}</td>
-            <td className="whitespace-nowrap px-6 py-4">{i.order_item_stage?.status === "finished" ? new Date(i.updated_at).toLocaleDateString("id", {
-              day: "2-digit",
-              month: "short",
-              year: "numeric",
-              hour: "2-digit",
-              minute: "2-digit",
-              second: "2-digit",
-            }) : "-"}</td>
-            <td className="whitespace-nowrap px-6 py-4">{i.duration} (minutes)</td>
-            <td className="whitespace-nowrap px-6 py-4">{i.order_item_stage?.status === "finished" ? `${i.time_used} (minutes)` : "-"}</td>
+            <td className="whitespace-nowrap px-6 py-4 uppercase">
+              {i.status == "maintance" ? "MAINTENANCE" : i.status}
+            </td>
+            <td className="whitespace-nowrap px-6 py-4 uppercase">
+              {i.accessed_by}
+            </td>
+            <td className="whitespace-nowrap px-6 py-4 uppercase">
+              {i.order_item_stage?.status}
+            </td>
+            <td className="whitespace-nowrap px-6 py-4 uppercase">
+              {" "}
+              {i.order_item_stage?.status === "finished"
+                ? i.turn_off_by_system
+                  ? "Otomatis"
+                  : "Manual"
+                : "-"}
+            </td>
+            <td className="whitespace-nowrap px-6 py-4">
+              {new Date(i.created_at).toLocaleDateString("id", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+              })}
+            </td>
+            <td className="whitespace-nowrap px-6 py-4">
+              {i.order_item_stage?.status === "finished"
+                ? new Date(i.updated_at).toLocaleDateString("id", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    second: "2-digit",
+                  })
+                : "-"}
+            </td>
+            <td className="whitespace-nowrap px-6 py-4">
+              {i.duration} (minutes)
+            </td>
+            <td className="whitespace-nowrap px-6 py-4">
+              {i.order_item_stage?.status === "finished"
+                ? `${i.time_used} (minutes)`
+                : "-"}
+            </td>
             {isProvider && (
               <td className="whitespace-nowrap px-6 py-4">
                 {i.order_item_stage?.status === "processing" ? (
@@ -285,16 +328,21 @@ export default function LogMachine() {
                     onClick={() => SetFinish(i.order_item_stage.id)}
                   >
                     {loadingFinishId === i.order_item_stage.id && (
-                      <AiOutlineLoading3Quarters size={16} className="animate-spin" />
+                      <AiOutlineLoading3Quarters
+                        size={16}
+                        className="animate-spin"
+                      />
                     )}
                     Finish
                   </button>
-                ) : "-"}
+                ) : (
+                  "-"
+                )}
               </td>
             )}
           </tr>
         ))}
       </Table>
-    </div >
+    </div>
   );
 }
