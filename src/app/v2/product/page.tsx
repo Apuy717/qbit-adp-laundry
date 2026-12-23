@@ -111,8 +111,8 @@ export default function ProductV2Page() {
     setLoadingDownload(true);
 
     let urlDownload = "/api/v2/product/download";
-    if (fixValueSearch.length >= 1) {
-      urlDownload += `?search=${fixValueSearch}`;
+    if (search.length >= 1) {
+      urlDownload += `?search=${encodeURIComponent(search)}`;
     }
 
     const res = await PostWithToken<iResponse<{ filename: string }>>({
